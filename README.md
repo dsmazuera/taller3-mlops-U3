@@ -69,7 +69,7 @@ flowchart TD
     I["Registro y aprobación<br/>MLflow"]
     J["5. CI/CD y despliegue<br/>GitHub Actions - Pytest - Docker"]
     K["Ejecución local<br/>Flask - Docker"]
-    L["Ejecución remota<br/>Google Cloud Run"]
+    L["Ejecución remota<br/>Servidor institucional"]
     M["Médico - Consulta y predicción"]
     N["6. Monitoreo<br/>Python - Prometheus - Grafana"]
     O{"¿Requiere<br/>reentrenamiento?"}
