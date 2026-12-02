@@ -273,4 +273,209 @@ flowchart TD
 
 *Figura 3. Preparación y procesamiento de datos.
 
+### 6.3. Entrenamiento del modelo
+
+#### Proceso
+
+1. Entrenar un modelo Random Forest como referencia inicial, considerando la ponderación de clases. Este se propone por su capacidad para trabajar con datos estructurados y capturar relaciones no lineales entre las variables clínicas.
+2. Evaluar Transfer Learning como estrategia para enfermedades huérfanas, ya que permite aprovechar los conocimientos adquiridos en tareas con datos limitados.
+3. Ajustar los hiperparámetros utilizando el conjunto de validación.
+4. Registrar los parámetros y métricas mediante MLflow.
+5. Seleccionar el modelo candidato para la evaluación final.
+
+#### Suposiciones e implicaciones
+
+| Suposición | Implicación |
+|---|---|
+| Disponibilidad de datos para enfermedades comunes. | Permite entrenar modelos supervisados convencionales. |
+| Registros de enfermedades huérfanas son limitados. | Requiere evaluar estrategias de aprendizaje con pocos datos. |
+| Modelo preentrenado compatible con los datos clínicos. | Permite considerar Transfer Learning. |
+
+#### Tecnologías y justificación
+
+| Tecnología | Justificación |
+|---|---|
+| Scikit-learn | Permite entrenar Random Forest y ajustar sus hiperparámetros. |
+| PyTorch | Permite adaptar modelos neuronales preentrenados mediante Transfer Learning. |
+| MLflow | Facilita el seguimiento y la comparación de experimentos. |
+| DVC | Identifica la versión de los datos utilizados en cada entrenamiento. |
+| Apache Airflow | Automatiza la ejecución de las tareas de entrenamiento. |
+
+#### Diagrama
+
+```mermaid
+flowchart TD
+    A["Datos de entrenamiento"]
+    B["Estrategias de aprendizaje"]
+    C["Random Forest"]
+    D["Transfer Learning"]
+    E["Ponderación de clases"]
+    F["Modelo preentrenado compatible"]
+    G["Ajuste de hiperparámetros"]
+    H["Validación de modelos"]
+    I["Registro de experimentos<br/>MLflow"]
+    J["Selección del modelo candidato"]
+    K["Evaluación final"]
+
+    A --> B
+    B --> C
+    B --> D
+    C --> E
+    D --> F
+    E --> G
+    F --> G
+    G --> H --> I --> J --> K
+
+    classDef datos fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef modelo fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef registro fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+
+    class A datos
+    class B,C,D,E,F,G,H,J,K modelo
+    class I registro
+```
+
+*Figura 4. Entrenamiento del modelo.
+
+### 6.4. Evaluación y registro del modelo
+
+#### Proceso
+
+1. Evaluar el modelo seleccionado utilizando el conjunto de prueba y calcular métricas de rendimiento.
+2. Analizar los errores de clasificación.
+3. Verificar el cumplimiento de los criterios de aceptación, si no cumple se revisan los datos y su entrenamiento.
+4. Registrar y versionar el modelo aprobado mediante MLflow Model Registry.
+
+#### Métricas de evaluación
+
+| Métrica | Justificación |
+|---|---|
+| Precisión | Permite identificar qué proporción de las predicciones de una enfermedad es correcta. |
+| Recall | Mide la capacidad del modelo para identificar los casos reales de cada enfermedad. |
+| F1-Score | Evalúa el rendimiento dando la misma importancia a cada enfermedad. |
+| Matriz de confusión | Permite identificar qué enfermedades tiende a confundir el modelo. |
+| Brier Score | Permite evaluar la calidad de las probabilidades estimadas. |
+
+#### Suposiciones e implicaciones
+
+| Suposición | Implicación |
+|---|---|
+| Los errores tienen diferentes consecuencias clínicas. | Se requiere analizar los falsos negativos y positivos por enfermedad. |
+| El modelo será utilizado como apoyo clínico. | Se requiere validación clínica y aprobación humana antes del despliegue real. |
+
+#### Tecnologías y justificación
+
+| Tecnología | Justificación |
+|---|---|
+| Scikit-learn | Permite calcular las métricas de evaluación y analizar los errores de clasificación. |
+| MLflow Tracking | Permite almacenar y consultar los resultados de los experimentos. |
+| MLflow Model Registry | Permite gestionar las versiones y el estado de aprobación de los modelos. |
+| Apache Airflow | Coordina la ejecución de la evaluación y el registro de resultados. |
+
+#### Diagrama
+
+```mermaid
+flowchart TD
+    A["Modelo candidato"]
+    B["Conjunto de prueba"]
+    C["Evaluación del modelo"]
+    D["Métricas generales y por enfermedad"]
+    E["Análisis de errores y revisión clínica"]
+    F{"¿Cumple los criterios<br/>de aceptación?"}
+    G["Revisar datos y entrenamiento"]
+    H["Aprobación del modelo"]
+    I["MLflow Model Registry"]
+    J["Despliegue"]
+
+    A --> C
+    B --> C
+    C --> D --> E --> F
+    F -->|No| G
+    F -->|Sí| H --> I --> J
+
+    classDef datos fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef modelo fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef registro fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef decision fill:#F1F5F9,stroke:#64748B,color:#1E293B
+
+    class B datos
+    class A,C,D,E,G,H modelo
+    class I,J registro
+    class F decision
+```
+
+*Figura 5. Evaluación y registro del modelo.
+
+### 6.5. Despliegue y CI/CD
+
+#### Proceso
+
+1. Recuperar el modelo aprobado desde MLflow Model Registry e integrar sus transformaciones en una API desarrollada con Flash
+2. Ejecutar pruebas automatizadas mediante Pytest y GitHub Actions.
+3. Construir una imagen Docker con el modelo, la aplicación y sus dependencias.
+4. Publicar la imagen versionada en GitHub Container Registry (GHCR), siempre que las pruebas sean satisfactorias.
+5. Desplegar la imagen en el entorno autorizado (local o remota)
+
+#### Suposiciones e implicaciones
+
+| Suposición | Implicación |
+|---|---|
+| Se dispone de diferentes recursos computacionales. | Alternativa de ejecución local y remota. |
+| Infraestructura institucional para la ejecución remota. | No se requiere una plataforma externa. |
+| El código y el modelo pueden actualizarse. | Se requiere automatizar las pruebas y controlar las versiones desplegadas. |
+| Información clínica sensible. | Se requiere autenticación, cifrado y control de acceso. |
+
+#### Tecnologías y justificación
+
+| Tecnología | Justificación |
+|---|---|
+| Flask | Permite exponer el modelo mediante una API REST. |
+| Pytest | Permite verificar el funcionamiento de la aplicación antes del despliegue. |
+| Docker | Garantiza un entorno consistente y portable. |
+| GitHub Actions | Automatiza los procesos de integración y despliegue continuo (CI/CD). |
+| GitHub Container Registry (GHCR) | Permite almacenar y distribuir imágenes Docker versionadas. |
+| MLflow Model Registry | Permite identificar y recuperar la versión aprobada del modelo. |
+
+#### Diagrama
+
+```mermaid
+flowchart TD
+    A["Modelo aprobado<br/>MLflow"]
+    B["API Flask"]
+    C["GitHub Actions"]
+    D["Pruebas automatizadas<br/>Pytest"]
+    E{"¿Pruebas exitosas?"}
+    F["Corregir errores"]
+    G["Construcción de imagen Docker"]
+    H["Publicación en GHCR"]
+    I["Ejecución local<br/>Equipo del médico"]
+    J["Ejecución remota<br/>Servidor institucional"]
+    K["Consulta médica"]
+    L["Monitoreo"]
+
+    A --> B --> C --> D --> E
+    E -->|No| F
+    F --> B
+    E -->|Sí| G --> H
+    H --> I
+    H --> J
+    I --> K
+    J --> K
+    K --> L
+
+    classDef modelo fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef despliegue fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef decision fill:#F1F5F9,stroke:#64748B,color:#1E293B
+    classDef monitoreo fill:#FEF3C7,stroke:#D97706,color:#78350F
+
+    class A,B modelo
+    class C,D,F,G,H,I,J,K despliegue
+    class E decision
+    class L monitoreo
+```
+
+*Figura 6. Despliegue y CI/CD.
+
+
+
 
