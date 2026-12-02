@@ -477,5 +477,78 @@ flowchart TD
 *Figura 6. Despliegue y CI/CD.
 
 
+### 6.6. Monitoreo y reentrenamiento
 
+#### Proceso
 
+1. Monitorear disponibilidad de la API, los tiempos de respuesta y los errores de ejecución.
+2. Evaluar el rendimiento del modelo de manera periódica y generar alertas cuando se detecten cambios significativos.
+3. Agregar nuevos registros y realizar reentrenamiento mediante Apache Airflow.
+4. Evaluar nuevo modelo en MLflow.
+5. Desplegar la nueva versión mediante GitHub Actions.
+
+#### Suposiciones e implicaciones
+
+| Suposición | Implicación |
+|---|---|
+| Se incorporan nuevos registros. | Posibilidad de actualizar el modelo. |
+| Los diagnósticos confirmados no siempre están disponibles inmediatamente. | La evaluación del rendimiento se puede retrasar. |
+
+#### Tecnologías y justificación
+
+| Tecnología | Justificación |
+|---|---|
+| Prometheus | Permite recopilar métricas operativas de la aplicación. |
+| Grafana | Facilita la visualización de indicadores y la generación de alertas. |
+| Python | Permite analizar cambios en los datos y calcular métricas del modelo. |
+| Apache Airflow | Coordina las tareas de evaluación y reentrenamiento. |
+| DVC | Permite versionar los nuevos conjuntos de datos. |
+| MLflow | Permite comparar y registrar las nuevas versiones del modelo. |
+| GitHub Actions | Automatiza el despliegue de las versiones aprobadas. |
+
+#### Diagrama
+
+```mermaid
+flowchart TD
+    A["Modelo en producción"]
+    B["Monitoreo operativo<br/>Prometheus - Grafana"]
+    C["Monitoreo de datos y rendimiento<br/>Python"]
+    D{"¿Se detectan cambios<br/>o pérdida de rendimiento?"}
+    E["Continuar operación"]
+    F["Generar alerta y revisar"]
+    G{"¿Requiere reentrenamiento?"}
+    H["Incorporar y versionar datos<br/>DVC"]
+    I["Reentrenamiento<br/>Apache Airflow"]
+    J["Evaluación y aprobación"]
+    K{"¿Cumple los criterios?"}
+    L["Registro del modelo<br/>MLflow"]
+    M["Despliegue<br/>GitHub Actions"]
+    N["Mantener modelo actual"]
+
+    A --> B
+    A --> C
+    B --> D
+    C --> D
+    D -->|No| E
+    E --> A
+    D -->|Sí| F --> G
+    G -->|No| E
+    G -->|Sí| H --> I --> J --> K
+    K -->|No| N
+    N --> A
+    K -->|Sí| L --> M --> A
+
+    classDef datos fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef modelo fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef despliegue fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef monitoreo fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef decision fill:#F1F5F9,stroke:#64748B,color:#1E293B
+
+    class H datos
+    class I,J,L modelo
+    class A,M despliegue
+    class B,C,E,F,N monitoreo
+    class D,G,K decision
+```
+
+*Figura 7. Monitoreo y reentrenamiento.
