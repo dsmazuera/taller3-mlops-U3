@@ -1,17 +1,18 @@
+#Taller 3 Leandro Avila -  Diana Mazuera
 # CHANGELOG
 
 ## Reestructuración del pipeline bajo MLOps
 
 ### 1. Descripción de la reestructuración
 
-Se conservan las seis etapas del pipeline original, sin embargo, se incorporan prácticas de MLOps orientadas a la automatización, reproducibilidad, trazabilidad, despliegue y mantenimiento del modelo durante su ciclo de vida.
+Se conservan las seis etapas del pipeline original, sin embargo, se incorporan prácticas de MLOps orientadas a la automatización, reproducibilidad, trazabilidad, despliegue y mantenimiento del modelo.
 
 ### 2. Cambios realizados respecto a la propuesta inicial
 
 | Etapa | Cambios incorporados | Justificación |
 |---|---|---|
-| Recolección y almacenamiento de datos | PostgreSQL, Google Cloud Storage, validación de datos, seudonimización y automatización mediante Apache Airflow. | Facilitar la integración, almacenamiento y protección de los datos clínicos. |
-| Preparación y procesamiento de datos | Estandarización de información, tratamiento del desbalance de clases. | Mejorar la calidad de los datos, evitar la fuga de información y garantizar la reproducibilidad. |
+| Recolección y almacenamiento | PostgreSQL, Google Cloud Storage, validación de datos, seudonimización y automatización mediante Apache Airflow. | Facilitar la integración, almacenamiento y protección de los datos clínicos. |
+| Preparación y procesamiento | Estandarización de información, tratamiento del desbalance de clases. | Mejorar la calidad de los datos, evitar la fuga de información y garantizar la reproducibilidad. |
 | Entrenamiento del modelo | Seguimiento de experimentos mediante MLflow, ajuste de hiperparámetros y automatización mediante Apache Airflow. | Facilitar la comparación, trazabilidad y reproducibilidad de los modelos. |
 | Evaluación modelo | Métricas por enfermedad, F1-Score Macro, calibración de probabilidades. | Evaluar el rendimiento considerando el desbalance de clases y los riesgos asociados a los errores de clasificación. |
 | Despliegue y CI/CD | Pruebas mediante Pytest, automatización con GitHub Actions, publicación de imágenes Docker en GHCR y definición de ambientes de ejecución local y remota. | Automatizar el despliegue y facilitar el acceso al modelo según los recursos disponibles. |
@@ -21,8 +22,8 @@ Se conservan las seis etapas del pipeline original, sin embargo, se incorporan p
 
 - Suposiciones e implicaciones.
 - Variables de entrada y la variable objetivo.
-- Justificación de las tecnologías seleccionadas.
-- Control de versiones del código, los datos y los modelos.
+- Tecnología seleccionada.
+- Control de versiones en código, datos y modelos.
 - Automatización de procesos mediante Apache Airflow y GitHub Actions.
 - Definición de medidas de seguridad y privacidad de los datos sensibles.
 - Ejecución local y remota.
@@ -34,7 +35,6 @@ Se conservan las seis etapas del pipeline original, sin embargo, se incorporan p
 - Random Forest y Transfer Learning como estrategias de aprendizaje propuestas.
 - Uso de Flask y Docker.
 - Las seis etapas principales del pipeline.
-- El modelo como herramienta de apoyo para la toma de decisiones médicas.
 
 ### 5. Comparación de los diagramas del pipeline
 
@@ -69,7 +69,6 @@ flowchart TD
     class E despliegue
     class F monitoreo
 ```
-
 *Figura 1. Propuesta inicial del pipeline.*
 
 #### 5.2. Pipeline reestructurado - Taller 3
@@ -158,5 +157,4 @@ flowchart TD
     class N,P monitoreo
     class H,O decision
 ```
-
 *Figura 2. Pipeline reestructurado bajo el enfoque de MLOps.*
