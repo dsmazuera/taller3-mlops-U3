@@ -2,7 +2,7 @@
 
 ## 1. Introducción
 
-A partir de la propuesta inicial, en la que se plantea un pipeline orientado a la predicción de enfermedades a partir de los síntomas de los pacientes, en esta etapa se busca reestructurar dicho pipeline, incorporando los conceptos de MLOps, con el propósito de garantizar la reproducibilidad, trazabilidad, automatización, despliegue y mantenimiento del modelo a lo largo de su ciclo de vida. La propuesta conserva las etapa del pipeline original pero se amplia su alcance incorporando procesos y tecnología que facilitaran su implementación en un entorno real.
+La propuesta inicial, en la que se plantea un pipeline orientado a la predicción de enfermedades basándose en los síntomas de los pacientes, se ha reestructurado con el propósito de garantizar la reproducibilidad, trazabilidad, automatización, despliegue y mantenimiento del modelo a lo largo de su ciclo de vida. La propuesta conserva las etapa del pipeline original pero se amplia su alcance incorporando procesos y tecnología que facilitaran su implementación en un entorno real.
 
 ## 2. Objetivos
 
@@ -24,7 +24,7 @@ El proyecto consiste en el diseño de un pipeline que cubra desde la recolecció
 
 ## 4. Definición y suposiciones del problema
 
-Se plantea un problema de clasificación multiclase mediante aprendizaje supervisado, considerando inicialmente un diagnóstico principal por registro clínico. El modelo generará una lista de posibles enfermedades junto con sus probabilidades estimadas, permitiendo al médico considerar diferentes alternativas. En caso de que los datos incluyan múltiples diagnósticos simultáneos por paciente, se deberá evaluar un enfoque de clasificación multietiqueta.
+Se plantea un problema de clasificación multiclase mediante aprendizaje supervisado. El modelo va a generar una lista de posibles enfermedades junto con sus probabilidades estimadas, permitiendo al médico considerar diferentes alternativas. Si los datos incluyan múltiples diagnósticos simultáneos por paciente, se deberá evaluar un enfoque de clasificación multietiqueta.
 
 ### 4.1. Variables
 
@@ -35,19 +35,18 @@ Se plantea un problema de clasificación multiclase mediante aprendizaje supervi
 | Complementarias | Antecedentes médicos y resultados de exámenes disponibles al momento de la consulta. |
 | Variable objetivo | Diagnóstico confirmado. |
 
-El diagnóstico confirmado será utilizado durante el entrenamiento y la evaluación. Durante la predicción, el médico ingresará únicamente la información clínica disponible. El modelo devolverá una lista de posibles enfermedades con sus probabilidades estimadas, indicando cuando exista un nivel de incertidumbre elevado.
+El diagnóstico confirmado será utilizado durante el entrenamiento y la evaluación. Durante la predicción, el médico ingresará únicamente la información clínica disponible y el modelo devolverá una lista de posibles enfermedades con sus probabilidades estimadas, indicando cuando exista un nivel de incertidumbre elevado.
 
 ### 4.2. Suposiciones e implicaciones
 
 | Suposición | Implicación |
 |---|---|
-| Existen registros clínicos históricos con diagnósticos confirmados. | Aplicar aprendizaje supervisado. |
+| Registros clínicos históricos con diagnósticos confirmados. | Aplicar aprendizaje supervisado. |
 | Las enfermedades huérfanas tienen menos registros. | Estrategias de aprendizaje para datos escasos. |
 | Los datos provienen de diferentes instituciones. | Se requiere estandarización. |
-| Las historias clínicas contiene información sensible. | Se requiere cifrado, seudonimización y control de acceso. |
-| Los datos se actualizan. | Se requiere versionamiento y automatización. |
+| Información sensible. | Se requiere cifrado, seudonimización y control de acceso. |
+| Los datos se actualizan. | Se requiere monitoreo, control de versiones y automatización. |
 | Los médicos disponen de diferentes recursos computacionales. | Alternativas de ejecución local y remota. |
-| La distribución de los datos puede cambiar. | Monitoreo y evaluación periódica. |
 | Los diagnósticos definitivos pueden conocerse después de la predicción. | La evaluación del rendimiento en producción dependerá de la disponibilidad de etiquetas confirmadas. |
 
 ## 5. Arquitectura general del pipeline
@@ -109,9 +108,7 @@ flowchart TD
     class N,P,Q,R monitoreo
     class H,O decision
 ```
-
 *Figura 1. Nueva Arquitectura general del pipeline.
-
 
 ### 5.2. Componentes transversales
 
@@ -127,7 +124,8 @@ flowchart TD
 ### 5.3. Escalabilidad
 
 - Se utilizará Pandas para el procesamiento de datos y Docker para el empaquetado de la aplicación.
-- Apache Spark podrá incorporarse si el volumen de datos supera la capacidad de una sola máquina. Kubernetes será una alternativa si se requiere mayor control sobre la infraestructura de despliegue.
+- Apache Spark podrá incorporarse si el volumen de datos supera la capacidad de una sola máquina.
+- Kubernetes será una alternativa si se requiere mayor control sobre la infraestructura de despliegue.
 
 ## 6. Descripción de las etapas del pipeline
 
@@ -143,7 +141,9 @@ flowchart TD
 
 #### Suposiciones e implicaciones
 
-Se requiere acceso a las fuentes clínicas, la escasez de registros de enfermedades huérfanas hace necesaria la integración de diferentes fuentes y la sensibilidad de los datos exige controles de acceso y mecanismos de protección.
+1. Se requiere acceso a las fuentes clínicas.
+2. La escasez de registros de enfermedades huérfanas hace necesaria la integración de diferentes fuentes.
+3. La sensibilidad de los datos exige controles de acceso y mecanismos de protección.
 
 #### Tecnologías y justificación
 
@@ -189,14 +189,13 @@ flowchart TD
     class F seguridad
     class G,H almacenamiento
 ```
-
 *Figura 2. Recolección y almacenamiento de datos.
 
 ### 6.2. Preparación y procesamiento de datos
 
 #### Proceso
 
-1. Identificar registros duplicados, valores faltantes o inconsistencias en datos.
+1. Identificar registros duplicados, faltantes o inconsistencias en datos.
 2. Estandarizar formatos y unidades de medida.
 3. Seleccionar las variables disponibles al momento de la predicción.
 4. Dividir datos en entrenamiento (70 %), validación (15 %) y prueba (15 %).
@@ -270,14 +269,13 @@ flowchart TD
     class B,C,D,E,I,J,K,L proceso
     class M almacenamiento
 ```
-
 *Figura 3. Preparación y procesamiento de datos.
 
 ### 6.3. Entrenamiento del modelo
 
 #### Proceso
 
-1. Entrenar un modelo Random Forest como referencia inicial, considerando la ponderación de clases. Este se propone por su capacidad para trabajar con datos estructurados y capturar relaciones no lineales entre las variables clínicas.
+1. Entrenar un modelo Random Forest como referencia inicial, considerando la ponderación de clases. Este se propone por su capacidad para trabajar con datos estructurados y capturar relaciones no lineales entre las variables.
 2. Evaluar Transfer Learning como estrategia para enfermedades huérfanas, ya que permite aprovechar los conocimientos adquiridos en tareas con datos limitados.
 3. Ajustar los hiperparámetros utilizando el conjunto de validación.
 4. Registrar los parámetros y métricas mediante MLflow.
@@ -295,7 +293,7 @@ flowchart TD
 
 | Tecnología | Justificación |
 |---|---|
-| Scikit-learn | Permite entrenar Random Forest y ajustar sus hiperparámetros. |
+| Scikit-learn | Permite entrenar Random Forest y ajustar hiperparámetros. |
 | PyTorch | Permite adaptar modelos neuronales preentrenados mediante Transfer Learning. |
 | MLflow | Facilita el seguimiento y la comparación de experimentos. |
 | DVC | Identifica la versión de los datos utilizados en cada entrenamiento. |
@@ -334,7 +332,6 @@ flowchart TD
     class B,C,D,E,F,G,H,J,K modelo
     class I registro
 ```
-
 *Figura 4. Entrenamiento del modelo.
 
 ### 6.4. Evaluación y registro del modelo
@@ -369,7 +366,7 @@ flowchart TD
 |---|---|
 | Scikit-learn | Permite calcular las métricas de evaluación y analizar los errores de clasificación. |
 | MLflow Tracking | Permite almacenar y consultar los resultados de los experimentos. |
-| MLflow Model Registry | Permite gestionar las versiones y el estado de aprobación de los modelos. |
+| MLflow Model Registry | Permite gestionar las versiones y aprobación de los modelos. |
 | Apache Airflow | Coordina la ejecución de la evaluación y el registro de resultados. |
 
 #### Diagrama
@@ -410,20 +407,20 @@ flowchart TD
 
 #### Proceso
 
-1. Recuperar el modelo aprobado desde MLflow Model Registry e integrar sus transformaciones en una API desarrollada con Flash
+1. Recuperar el modelo aprobado desde MLflow Model Registry e integrar sus transformaciones en una API desarrollada con Flash.
 2. Ejecutar pruebas automatizadas mediante Pytest y GitHub Actions.
 3. Construir una imagen Docker con el modelo, la aplicación y sus dependencias.
 4. Publicar la imagen versionada en GitHub Container Registry (GHCR), siempre que las pruebas sean satisfactorias.
-5. Desplegar la imagen en el entorno autorizado (local o remota)
+5. Desplegar la imagen en el entorno autorizado (local o remota).
 
 #### Suposiciones e implicaciones
 
 | Suposición | Implicación |
 |---|---|
-| Se dispone de diferentes recursos computacionales. | Alternativa de ejecución local y remota. |
+| Se dispone de diferentes recursos. | Alternativa de ejecución local y remota. |
 | Infraestructura institucional para la ejecución remota. | No se requiere una plataforma externa. |
 | El código y el modelo pueden actualizarse. | Se requiere automatizar las pruebas y controlar las versiones desplegadas. |
-| Información clínica sensible. | Se requiere autenticación, cifrado y control de acceso. |
+| Información sensible. | Se requiere autenticación, cifrado y control de acceso. |
 
 #### Tecnologías y justificación
 
@@ -473,16 +470,14 @@ flowchart TD
     class E decision
     class L monitoreo
 ```
-
 *Figura 6. Despliegue y CI/CD.
-
 
 ### 6.6. Monitoreo y reentrenamiento
 
 #### Proceso
 
 1. Monitorear disponibilidad de la API, los tiempos de respuesta y los errores de ejecución.
-2. Evaluar el rendimiento del modelo de manera periódica y generar alertas cuando se detecten cambios significativos.
+2. Evaluar el rendimiento del modelo de manera periódica y generar alertas por cambios significativos.
 3. Agregar nuevos registros y realizar reentrenamiento mediante Apache Airflow.
 4. Evaluar nuevo modelo en MLflow.
 5. Desplegar la nueva versión mediante GitHub Actions.
@@ -550,5 +545,4 @@ flowchart TD
     class B,C,E,F,N monitoreo
     class D,G,K decision
 ```
-
 *Figura 7. Monitoreo y reentrenamiento.
